@@ -16,8 +16,497 @@
 	<body>
 		<div class="reveal">
 			<div class="slides">
-				<section>Slide 1</section>
-				<section>Slide 2</section>
+				<section data-markdown data-separator-vertical="--">
+  					<textarea data-template>
+						## Codex CLI mini-workshop
+
+						---
+
+						## 大綱
+
+						- 需求
+						- 安裝與啟動
+						- MCP
+						- 除錯
+						- 幻覺
+						- 上下文用量與壓縮
+						- 程式碼審查
+						- 結束與恢復
+						- 交流時間
+
+						---
+
+						## 需求
+
+						- 批判思考：能分析 AI 生成的輸出、質疑其假設、辨識其限制
+						- 技術與程式碼理解能力：具備基本的程式設計／系統理解能力，以便審查 AI 建議、辨識錯誤或風險
+						- 清晰溝通與協作能力：能與 AI 工具、團隊成員進行明確語言互動，說明需求、解釋判斷、回饋結果
+						- 風險意識：意識到 AI 可能帶來的偏誤、安全或責任問題，並在協作中維持人類監督
+
+						---
+
+						## Codex CLI
+
+						[安裝與啟動](https://developers.openai.com/codex/cli/)
+
+						Windows
+						```sh
+						npm install -g @openai/codex
+						```
+						MacOS
+						```sh
+						brew install codex
+						```
+
+						--
+
+						在你的專案目錄下執行 codex
+
+						```sh
+						cd path/to/your_project/
+						codex
+						```
+
+						--
+
+						登入
+
+						```sh
+						             _._:=++==+,_             
+         _=,/*\+/+\=||=_ _"+_         
+       ,|*|+**"^`   `"*`"~=~||+       
+      ;*_\*',,_            /*|;|,     
+     \^;/'^|\`\\            ".|\\,    
+    ~* +`  |*/;||,           '.\||,   
+   +^"-*    '\|*/"|_          ! |/|   
+   ||_|`     ,//|;|*            "`|   
+   |=~'`    ;||^\|".~++++++_+, =" |   
+    _~;*  _;+` /* |"|___.:,,,|/,/,|   
+    \^_"^ ^\,./`   `^*''* ^*"/,;_/    
+     *^, ", `              ,'/*_|     
+       ^\,`\+_          _=_+|_+"      
+         ^*,\_!*+:;=;;.=*+_,|*        
+           `*"*|~~___,_;+*"           
+                                      
+  Welcome to Codex, OpenAI's command-line coding agent
+
+  Sign in with ChatGPT to use Codex as part of your paid plan
+  or connect an API key for usage-based billing
+
+> 1. Sign in with ChatGPT
+     Usage included with Plus, Pro, and Team plans
+
+  2. Provide your own API key
+     Pay for what you use
+
+  Press Enter to continue
+						```
+
+						--
+
+						```sh
+						            _,+_=+*++=+__             
+         _=|+|\_,_==,|_|*|+_          
+       ,"+|',;*`    "~:+|\;||,        
+      /;|*;/`          _;;\||;\       
+     //|`/'          ,/,,'*/*\|\      
+    ,\|"/`         _***''/*'|~\|,     
+    `||"|         /:/. _|`  "!|'*     
+    ~/| |         |"|,_\,   | */|     
+    ^"\ |+~;=====;=|_*|_"\_ | |~|     
+    |\\_|"="       /`\ \|_\,~ \_|     
+     /'| | `"""""""   '`/;=|_/^/`     
+      ,||_|.             ,/|\^/`      
+       \ |,'/__       _.";*/+/        
+         \=\+;*+\~==_++"-_+*`         
+           "~!*=\~__+__**`            
+                                      
+
+  Welcome to Codex, OpenAI's command-line coding agent
+
+✓ Signed in with your ChatGPT account
+
+  Before you start:
+
+  Decide how much autonomy you want to grant Codex
+  For more details see the Codex docs
+
+  Codex can make mistakes
+  Review the code it writes and commands it runs
+
+  Powered by your ChatGPT account
+  Uses your plan's rate limits and training data preferences
+
+  Press Enter to continue
+						```
+
+						--
+
+						初始化 AGENT.md，請參閱[系統訊息](https://openai.com/zh-Hant/index/introducing-codex/)
+
+						```sh
+						> /init
+						```
+
+						看一下 AGENT.md
+
+						---
+
+						## MCP
+
+						模型上下文協定是 Anthropic 所推動的一項開放標準，目的是為大型語言模型應用提供一個標準化介面，使其能夠連接外部資料來源和工具並與其互動
+
+						--
+
+						## Context7
+
+						[Context7](https://github.com/upstash/context7) MCP 會直接從原始來源抓取最新且指定版本的文件與程式碼範例，並將它們直接放入你的提示（prompt）中
+
+						```sh
+						cd ~/.codex
+						vim config.toml
+						```
+
+						```toml
+						[mcp_servers.context7]
+						command = "npx"
+						args = ["-y", "@upstash/context7-mcp"]
+						```
+
+						--
+
+						確認 MCP 存在
+
+						在 codex 中使用以下指令：
+
+						```sh
+						> /mcp
+
+						🔌  MCP Tools
+
+  • context7
+    • Status: enabled
+    • Auth: Unsupported
+    • Command: npx -y @upstash/context7-mcp
+    • Tools: get-library-docs, resolve-library-id
+    • Resources: (none)
+    • Resource templates: (none)
+						```
+
+						如果看到上述文字表示已啟用
+
+						---
+
+						## 除錯
+
+						- 提供上下文
+						- 自然語言即程式碼
+
+						--
+
+						## 範例
+
+						Toolbar ClickThrough bug 範例演示
+
+						--
+
+						提供上下文
+
+						```sh
+						> 請見 src/renderer/pages/Toolbar/index.tsx src/renderer/com
+						ponents/toolbar/Accordion/index.tsx src/renderer/components
+						/toolbar/ClickThroughContainer/index.tsx
+
+						• src/renderer/pages/Toolbar/index.tsx, src/renderer/compon
+						ents/toolbar/Accordion/index.tsx, and src/renderer/componen
+						ts/toolbar/ClickThroughContainer/index.tsx are displayed ab
+						ove.
+						Let me know if you need anything else with them.
+						```
+
+						--
+
+						提供上下文
+
+						```sh
+						> 解釋一下 clickThrough 此功能
+
+						• ClickThrough 行為
+  						- src/renderer/components/toolbar/ClickThroughContainer/ind
+						ex.tsx:6 建立 overlay/container 兩個 ref，並用 isClickThrough
+						DisabledRef 記錄目前是否暫停穿透。
+  						- src/renderer/components/toolbar/ClickThroughContainer/ind
+						ex.tsx:9、:10 透過 window.ipcInvoke('SET_TOOLBAR_IGNORE_MOUS
+						E', true/false) 告知主進程（Electron）使工具列視窗忽略或接收滑鼠事
+						件，也就是決定整個窗格是否「穿透」。
+  						- src/renderer/components/toolbar/ClickThroughContainer/ind
+						ex.tsx:16-52 在 useLayoutEffect 裡同步 overlay 尺寸，確保覆蓋整
+						個工具列；並在卸載時移除寬高與監聽。
+  						- src/renderer/components/toolbar/ClickThroughContainer/ind
+						ex.tsx:54-67 初次 render 時預設啟用穿透；組件卸載時還原為可點擊並清
+						掉 overlay 的 pointer-events。
+  						- src/renderer/components/toolbar/ClickThroughContainer/ind
+						ex.tsx:69-110 系列滑鼠事件管理 overlay 的 pointer-events，只要滑
+						鼠進入內容或 overlay，就暫時停用穿透（使工具列可以被操
+  						作）；滑鼠離開或移動到外部時又恢復穿透，讓底下的應用可以被點擊。
+  						- render 結果見 src/renderer/components/toolbar/ClickThroughC
+						ontainer/index.tsx:112-119：外層 root 監聽移動/離開，overlay 只
+						負責捕獲外層事件，真正的內容放在 container 中。
+
+  						這樣的設計讓浮動工具列平時不阻擋底層應用的操作，需要互動時又能及時接收滑
+						鼠事件。
+						```
+
+						--
+
+						提供上下文
+
+						```sh
+						> 解釋一下 Accordion 此功能
+						...
+						```
+
+						--
+
+						以自然語言詳細描述 bug 行為
+
+						```sh
+						> 請參考 src/renderer/components/toolbar/ClickThroughContain
+						er/index.tsx 檔案中，我在第 42 行與第 54 行插入的 log。當 accordi
+						on 收合（collapse）時，container 的寬度會正確擴延至包含該 accordio
+						n。但當滑鼠移到已收合的 accordion 上時，log 顯示「enabling click-
+						through for toolbar」。直到滑鼠移動到 accordion 與 draggableLog
+						o 重疊區域時，才會顯示「disabling click-through for toolbar」。
+						然而，預期行為是在滑鼠移入已收合的 accordion 區域時即應觸發「disabli
+						ng click-through for toolbar」。
+
+						請協助找出根本原因（root cause），並針對這個行為提供 1-2 個可能的解決
+						方案。
+
+						• Root Cause
+  						- ClickThroughContainer 判斷滑鼠是否進入 toolbar 是靠 container.
+						getBoundingClientRect()（src/renderer/components/toolbar/Clic
+						kThroughContainer/index.tsx:80），只有當座標落在容器矩形內才會呼叫
+						disableClickThroughIfNeeded。
+  						- Accordion 在收合時把 Toggle 和 Content 透過負的 margin-left 往
+						左疊（src/renderer/components/toolbar/Accordion/style.ts:19、s
+						rc/renderer/components/toolbar/Accordion/style.ts:36）。結果是
+						：視覺上按鈕仍在 toolbar 上，但它已經跑到 container 的矩形外。
+  						- 因此滑鼠移到收合的 Accordion 上時，container.getBoundingClient
+						Rect() 判定「不在矩形內」，ClickThroughContainer 又會重新啟用 clic
+						k-through，於是你看到「enabling click-through for toolbar」。
+
+  						Possible Fixes
+
+  						1. 在 handleRootMouseMove 增加 DOM 內含檢查，例如：若 event.targe
+						t（或 event.composedPath()）裡有 container 的子節點就視為「在容器內
+						」，即便座標不在矩形裡也應停用 click-through。
+  						2. 調整 Accordion 的樣式，把收合狀態的負 margin 拿掉或改成不會讓元素
+						溢出容器的方法（例如改用透明 padding/transform），讓實際的 bounding
+						box 與視覺範圍一致。
+
+  						任一方案都能讓滑鼠移到收合的 Accordion 時正確停用 click-through。望
+						有幫助！
+						```
+
+						--
+
+						以提問的方式提供修複方式的上下文
+
+						```js
+						> 各別的優缺點分別為何
+
+						• 方案 1：在滑鼠事件中檢查 DOM（e.g. event.target / event.compos
+						edPath()）
+
+  						- 優點：不需動到 Accordion 的樣式；能處理其他同類型「視覺位置與 boun
+						ding box 不一致」的元件；修改範圍集中在 click-through 行為。
+  						- 缺點：事件判定變得較複雜，日後維護要記得這段額外邏輯；若未來改成使用
+						pointer-events: none 等方式，可能還要再調整邏輯；仍需確保所有互動元
+						素都掛在 container 的 DOM 節點下。
+
+  						方案 2：調整 Accordion 樣式讓實際範圍與視覺一致
+
+  						- 優點：blob 的 getBoundingClientRect() 判定回歸直覺，不需在 cli
+						ck-through 做特例；樣式更「語意化」，不再用負 margin 疊合；其他依賴
+						矩形計算的邏輯也更穩定。
+  						- 缺點：需重新檢視並微調 Accordion 外觀（例如改用 padding/transfor
+						m/透明度等）；可能影響目前的對齊與動態效果，還要驗證動畫及相容設計。
+
+						> 請幫我以方案 1 修複
+						```
+
+						--
+
+						## 實作環節
+
+						提供上下文
+
+						```sh
+						> 請見 src/file/path/filename1.ts src/file/path/filename2.ts
+						```
+
+						以自然語言詳細描述 bug 行為
+
+						```sh
+						> [重現步驟]，實際行為是[實際行為描述]，
+						  預期行為是[預期行為描述]，[其他補充資訊]
+						```
+
+						以提問的方式提供修複方式的上下文
+
+						```sh
+						> 各別優缺點分別為何？
+						```
+
+						如果找不到 root cause，可提供 log 以協助排查
+
+						```js
+						> 請在程式碼中加入 log 輸出，
+						  以便我在重現此 bug 時能協助你找出 root cause
+						```
+
+						---
+
+						## 幻覺
+
+						- Use your illusion
+						- 人類也會有幻覺
+
+						![Use Your Illusion](https://rollingstone.com.br/wp-content/uploads/useyourillusion_guns_album_reproducao.jpg)
+
+						--
+
+						## 處理幻覺的方式
+						- 以語言糾正其錯誤
+						- 可能是上下文太長，需壓縮上下文
+						- 重開一個新的 session
+
+						![LSD](https://media.tenor.com/YEKGru5et38AAAAM/kiwi-carmaux.gif)
+
+						---
+
+						## 上下文用量與壓縮
+
+						```sh
+						96% context left · ? for shortcuts
+						```
+
+						- 上下文越多，可能工作越來越順暢，但也可能越來越易產生幻覺
+						- 壓縮上下文
+
+						```sh
+						> /compact
+						```
+
+						---
+
+						## 程式碼審查
+
+						```sh
+						> /review
+
+						Select a review preset
+						› 1. Review against a base branch  (PR Style)
+						  2. Review uncommitted changes
+						  3. Review a commit
+						  4. Custom review instructions
+						```
+
+						---
+
+						## 結束與恢復
+						- 按 ctrl + c 可結束
+						- 恢復先前的工作
+
+						```sh
+						codex resume
+						```
+
+						---
+
+						## 交流時間
+
+						--
+
+						````md
+						# Preset Quiz 規格整理
+
+## 原始需求摘要
+- **Story 1 — 登入與功能入口提示（Preset Tooltip）**
+  - 老師登入並選擇 Org 後，於進班級前顯示可點擊的 `Preset Quiz` 按鈕。
+  - 目前不需處理 i18n 與 tooltip。
+  - 不做方案限制，全體老師皆可使用。
+- **Story 2 — 截圖建立測驗題目（Preset Quiz Creation）**
+  - 在備課模式中可透過截圖建立題目。
+  - 題型選單包含：是非題、選擇題、聲音題、簡答題、投票題。
+  - 截圖完成後開啟 Preset Quiz panel：
+    - 保留原 Quiz panel 功能，新增按鈕：`Select Again`、`Save in Collection`、`Close`。
+    - 先不處理 Location（留到 Story 3）。
+  - 操作行為：
+    - `Select Again`：回到截圖流程。
+    - `Save in Collection` 成功：關閉 Preset Quiz panel，打開 Quiz Collection 並跳轉至儲存資料夾，顯示成功 toast（3 秒關閉）。
+    - `Save in Collection` 失敗：停留於 panel，顯示失敗 toast（3 秒關閉）。
+    - 未儲存時點擊關閉：跳出 Close Quiz dialog，Cancel 留在 panel，Close 直接關閉且不儲存。
+  - Quiz Collection 行為：
+    - 最新儲存的 Quiz 顯示在 Pin Quizzes 後方。
+- 即使 Quiz Collection 已開啟，啟動 Quiz panel 時不自動關閉。
+- 若 Preset Quiz panel 開啟時教師進入班級並開始上課，面板需自動關閉並回到 Toolbar 預設狀態。
+
+## UI Flow（沿用原規格）
+```mermaid
+flowchart TD
+						```
+
+## 逆向工程結果（Open Questions 解答）
+- **顯示時機與入口**
+  - WPF 版在 Lesson 狀態為 `PreJoin` 時呈現 Preset 工具（MainWindow.xaml:104、MainWindow.xaml.cs:229-244）。
+  - React 版可對應為 `STAGE.SELECT_CLASS` 顯示專屬 Tool group，其他 stage 維持原本 Quiz 工具。
+- **Toolbar 與模組設定**
+  - 舊版重用現有 True/False、多選、Poll、Short Answer、Audio 的圖示與翻譯；唯獨開啟時改傳 `QAType.PresetQuiz`（MainWindow.xaml.cs:584-643）。
+  - 不需新增額外 MODULE，只需在現有 `MODULE.QUIZ` group 內加入 `preset` 分流。
+- **截圖流程**
+  - 截圖入口與即時測驗共用，由 `quizController.SetupQuizType` 將狀態切回 `QuizState.SettingContent` 後呼叫 `TakeQuizScreenShot()`（QAWindow.xaml.cs:392-405）。
+  - React 版可沿用 `takeScreenshot('quiz')`，額外以 store flag 區分 preset 模式。
+- **Preset Panel 行為**
+  - `Select Again` 連動 `quizController.ReselectContent()` → `QuizModel.ReselectContent()`，將狀態回到截圖畫面（DataPanel/QuizDataFooter.xaml.cs:70-128、QuizModel.cs:220-238）。
+  - `Save in Collection` 取代原 `Start Quiz` 按鈕，按鈕文案由 `savePresetQuiz` 提供；成功時透過 `OnSaveSuccess` 通知外層（QuizDataFooter.xaml:29-37、QuizDataFooter.xaml.cs:90-112）。
+  - 關閉按鈕沿用既有 close dialog 行為（QAWindow.xaml.cs:494-524）。
+- **API 與資料流程**
+  - 儲存會呼叫 `POST /quizzes/collection/quiz`，payload 包含 `folder_id`、`quizzes[].img_key`、`quiz_type`、`option_type`、`option_list`；`img_key` 由 `ImageUploader` 上傳後提供（QuizModel.cs:469-525、QuizDataInfoPanel.xaml.cs:276-288）。
+  - 儲存成功後回傳 Quiz ID，WPF 版會關閉 QAWindow、開啟 QuizCollectionWindow、切換至儲存的資料夾並顯示成功 toast（MainWindow.xaml.cs:768-790、QuizCollectionWindow.xaml.cs:171-194）。
+  - Quiz Collection 內部採 pin 先、建立時間後排序（QuizCollectionViewModal.cs:1575-1589），符合「新題目排在 Pin 後」的需求。
+- **資料夾選取**
+  - Preset 模式顯示 Location 欄位，預設使用上次儲存的資料夾，沒有則回到 Home（QuizDataPanel.xaml:32-37、QuizDataPanel.xaml.cs:244-276）。
+  - 儲存前能透過 `ChooseLocationWindow` 變更目標資料夾（QuizDataPanel.xaml.cs:279-336、QuizUtil.cs:258-276）。
+- **錯誤與提示**
+  - 儲存失敗觸發 `OnSaveFail`，顯示連線失敗 toast，停留在原頁（QuizDataPanel.xaml.cs:338-340）。
+  - 成功/失敗 toast 皆為即現即隱的 UI 設計（MainWindow.xaml.cs:768-789、QuizCollectionWindow.xaml.cs:160-194）。
+
+## 開發任務拆解
+1. **Toolbar 調整** ✅
+   - 在 `STAGE.SELECT_CLASS` 顯示 Preset Quiz tool group，沿用舊題型按鈕與 icon。
+   - 新增 `preset` 流程旗標（store 或 module）以區分 Preset 與即時 Quiz。
+2. **Preset Quiz 面板** ✅
+   - 在 Quiz panel 依 `preset` 狀態切換按鈕文案/指令：`Select Again`、`Save in Collection`、維持 Close 流程。
+   - `Select Again` 呼叫既有 screenshot 邏輯並復原狀態。
+3. **Screenshot 與狀態管理** ✅
+   - 共享 `takeScreenshot('quiz')`，確保 reset/restart 時保留 `preset` 狀態與必要資料（圖檔、設定）。
+4. **儲存 Collection API** ✅
+   - 介接 `POST /quizzes/collection/quiz`，組出 `folder_id`、`quizzes[].img_key/quiz_type/option_type/option_list` payload。
+   - 圖片上傳返回的 img key 要存入 store，成功/失敗需顯示對應 toast。
+5. **資料夾選取與預設值** 🟡
+   - 目前預設儲存至 Home folder；待 Story 3 擴充 Location UI 與資料夾選擇（需打開選擇 UI、記錄上次選項）。
+6. **儲存成功處理** ✅
+   - 關閉 Quiz module、開啟 Quiz Collection 並帶入儲存資料夾（預設 Home），維持 Pin 後排序（沿用現有排序邏輯）。
+   - 發送成功 toast；若 Quiz Collection 已開啟，需更新其狀態並保持視窗顯示。
+   - 教師於面板開啟時切換至上課階段（Join Class → Start Lesson），需立即關閉面板並重置預設模式狀態。
+7. **測試與例外** ✅
+   - 已補上 Toolbar Story 1 入口測試與 Quiz Story 2 成功／失敗／重新截圖／儲存禁用情境；後續僅需補串接實測紀錄（含 API 失敗、網路例外）。
+						````
+
+					</textarea>
+				</section>
 			</div>
 		</div>
 
